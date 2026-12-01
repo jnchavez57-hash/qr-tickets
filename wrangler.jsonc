@@ -1,0 +1,27 @@
+{
+  // Boletos con QR en Cloudflare Workers (plan gratis).
+  // Sale en https://boletos-demo.<subdominio-de-la-cuenta>.workers.dev
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "boletos-demo",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // El Worker revisa primero estas rutas: la API y las dos páginas
+    // con candado. Todo lo demás (portada, compra, imágenes) se sirve
+    // directo como archivo estático, sin gastar CPU del Worker.
+    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/acceso", "/acceso/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "boletos-demo",
+      // Lo llena `wrangler d1 create boletos-demo` al publicar.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
